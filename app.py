@@ -62,7 +62,7 @@ def link_bfs():
     soup = BeautifulSoup(raw_html, "html.parser")
     for img in soup.find_all('img'):
         if image_info.should_i_collect_image(img, configInst.home, url):
-            img = image_info(img, path, soup, configInst, request)
+            img = image_info(img, path, soup, configInst, None)
             dataAgg.image_list.append(img)
             dataAgg.request_list.append(img.requestInfo)
     for link in soup.find_all('a'):
@@ -146,5 +146,5 @@ if __name__ == "__main__":
     print(len(dataAgg.image_list))
     print(len(dataAgg.link_list))
     print(f"Runtime: {end - start:.2f} seconds")   
-    print(f"Average Request Time: {sum(request.time for request in dataAgg.request_list) / len(dataAgg.request_list):.2f} seconds")
+    print(f"Average Request Time: {sum(request.time for request in dataAgg.request_list if request.time is not None) / len(dataAgg.request_list):.2f} seconds")
 
