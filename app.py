@@ -5,8 +5,9 @@ from collections import deque
 from typing import List
 import sys, logging
 from rich.console import Console
-from pathlib import PurePosixPath
+from pathlib import PurePosixPath, Path
 from urllib.parse import urlsplit
+from datetime import datetime
 
 from config import config
 from data_aggregator import data_aggregator
@@ -112,8 +113,12 @@ def should_i_crawl(href:str, link: Tag, path:List) -> bool:
             
 
 if __name__ == "__main__":
+
+    run_timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    output_dir = Path("output") / run_timestamp
+    output_dir.mkdir(parents=True, exist_ok=True)
     loggingMode = "log" in sys.argv[1:]
-    logFile = "crawler.log"
+    logFile = output_dir / "crawler.log"
 
     logging.basicConfig(
     filename=logFile if loggingMode else None,
@@ -139,7 +144,7 @@ if __name__ == "__main__":
             status.update(f"Checking {next_url}")
             link_bfs()
 
-    dataAgg.create_files()
+    dataAgg.create_files(output_dir)
 
     end = time.perf_counter()
     print(len(dataAgg.site_list))

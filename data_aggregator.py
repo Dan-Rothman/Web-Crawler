@@ -2,6 +2,8 @@ from data_types import site_info, link_info, image_info
 from request_central import request_info
 from config import config
 from urllib.parse import urlsplit
+from datetime import datetime
+from pathlib import Path
 import csv
 import logging
 
@@ -19,7 +21,7 @@ class data_aggregator:
     def __init__(self, passedConfig):
         self.configInst = passedConfig
 
-    def create_files(self) -> None:
+    def create_files(self, output_dir) -> None:
 
         """Starting Link List Compilation"""
         if len(self.link_list) > 0:
@@ -38,7 +40,7 @@ class data_aggregator:
                     tag = path_parts[1]
                     if tag not in post.tags:  # Prevent duplicate tags.
                         post.tags.append(tag)
-            with open('link_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'link_list.csv', 'w', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
                 writer.writerows(rows)  
@@ -51,7 +53,7 @@ class data_aggregator:
             for site in self.site_list:
                 rows.append(site.rowify())
 
-            with open('site_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'site_list.csv', 'w', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
                 writer.writerows(rows)  
@@ -63,7 +65,7 @@ class data_aggregator:
             rows = []
             for img in self.image_list:
                 rows.append(img.rowify())
-            with open('image_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'image_list.csv', 'w', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
                 writer.writerows(rows)  
@@ -76,7 +78,7 @@ class data_aggregator:
 
             for request in self.request_list:
                 rows.append(request.rowify())
-            with open('request_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'request_list.csv', 'w', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
                 writer.writerows(rows) 
@@ -96,7 +98,7 @@ class data_aggregator:
         for tag in tagQuantity:
             rows.append([tag, tagQuantity[tag]])
 
-        with open('tag_list.csv', 'w', newline='', encoding="utf-8") as f:
+        with open(output_dir / 'tag_list.csv', 'w', newline='', encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(fields)     # Write header
             writer.writerows(rows)  
