@@ -192,7 +192,7 @@ class image_info:
             self.status_code = requestInfo.status_codes[-1] 
             self.requestInfo = requestInfo 
         elif self.src and configInst:
-            self.requestInfo =  fetch_page(self.src, configInst.home)
+            text, self.requestInfo =  fetch_page(self.src, configInst.home)
             self.status_code = self.requestInfo.status_codes[-1]  
         else:
             self.status_code = None
