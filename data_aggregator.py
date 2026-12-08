@@ -4,6 +4,7 @@ from config import config
 from urllib.parse import urlsplit
 from datetime import datetime
 from pathlib import Path
+from collections import deque
 import csv
 import logging
 
@@ -21,7 +22,34 @@ class data_aggregator:
     def __init__(self, passedConfig):
         self.configInst = passedConfig
 
-    def create_files(self, output_dir) -> None:
+    def pause(self, output_dir:Path, bfs_queue:deque) -> None:
+        self.create_files(self, output_dir)
+        with open(output_dir / 'resume_info', 'x', newline='', encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow("CONFIG")
+            writer.writerows(self.configInst)
+            writer.writerow("BFS_QUEUE")
+            writer.writerows(bfs_queue)
+
+    def resume(self, output_dir:Path) -> deque:
+        with open(output_dir / 'resume_info', 'r', newline='', encoding="utf-8") as f:
+            reader = csv.reader(f)
+            mode = None
+            for row in reader:
+                if row == "CONFIG":
+                    mode = "CONFIG"
+                    continue
+                if row == "BFS_QUEUE"
+                    mode = "BFS_QUEUE"
+                    continue
+                if mode == "CONFIG":
+                    
+
+
+
+
+
+    def create_files(self, output_dir:Path) -> None:
 
         """Starting Link List Compilation"""
         if len(self.link_list) > 0:
@@ -40,10 +68,11 @@ class data_aggregator:
                     tag = path_parts[1]
                     if tag not in post.tags:  # Prevent duplicate tags.
                         post.tags.append(tag)
-            with open(output_dir / 'link_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'link_list.csv', 'x', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
-                writer.writerows(rows)  
+                writer.writerows(rows)
+                  
 
 
         """Starting Site List Compilation"""
@@ -53,7 +82,7 @@ class data_aggregator:
             for site in self.site_list:
                 rows.append(site.rowify())
 
-            with open(output_dir / 'site_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'site_list.csv', 'x', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
                 writer.writerows(rows)  
@@ -65,7 +94,7 @@ class data_aggregator:
             rows = []
             for img in self.image_list:
                 rows.append(img.rowify())
-            with open(output_dir / 'image_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'image_list.csv', 'x', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
                 writer.writerows(rows)  
@@ -78,7 +107,7 @@ class data_aggregator:
 
             for request in self.request_list:
                 rows.append(request.rowify())
-            with open(output_dir / 'request_list.csv', 'w', newline='', encoding="utf-8") as f:
+            with open(output_dir / 'request_list.csv', 'x', newline='', encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(fields)     # Write header
                 writer.writerows(rows) 
@@ -98,7 +127,7 @@ class data_aggregator:
         for tag in tagQuantity:
             rows.append([tag, tagQuantity[tag]])
 
-        with open(output_dir / 'tag_list.csv', 'w', newline='', encoding="utf-8") as f:
+        with open(output_dir / 'tag_list.csv', 'x', newline='', encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(fields)     # Write header
             writer.writerows(rows)  

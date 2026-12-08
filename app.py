@@ -1,4 +1,5 @@
 import time
+import msvcrt
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 from collections import deque
@@ -114,15 +115,26 @@ def should_i_crawl(href:str, link: Tag, path:List) -> bool:
 
 if __name__ == "__main__":
 
-    run_timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    output_dir = Path("output") / run_timestamp
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = None
+    resume = "resume" in sys.argv[1:]
+    if resume:
+        output_dir = Path(sys.argv[-1])
+        if not output_dir.is_dir():
+            raise SystemExit(f"Resume directory does not exist: {output_dir}")
+        
+    else:
+        run_timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        output_dir = Path("output") / run_timestamp
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+    
     loggingMode = "log" in sys.argv[1:]
+
     logFile = output_dir / "crawler.log"
 
     logging.basicConfig(
     filename=logFile if loggingMode else None,
-    filemode="w",  # Start a fresh log each run
+    filemode="a" if resume else "w",  # Start a fresh log each run
     level=logging.DEBUG if loggingMode else logging.WARNING,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     datefmt="%H:%M:%S",
@@ -138,8 +150,15 @@ if __name__ == "__main__":
     start = time.perf_counter()
     bfs_queue.append((configInst.home, []))
     console = Console()
+    if resume:
+        dataAgg.resume(output_dir)
     with console.status(status="Crawling site...", spinner="dots") as status:
         while(bfs_queue):
+            if msvcrt.kbhit() and msvcrt.getwch().lower() == "p":
+                status.update("Pausing this run")
+                dataAgg.pause(output_dir, bfs_queue)
+                print("Run paused")
+                sys.exit()
             next_url, _ = bfs_queue[0]
             status.update(f"Checking {next_url}")
             link_bfs()

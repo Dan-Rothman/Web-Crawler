@@ -52,4 +52,5 @@ Dockerize the application
 Make a test suite for this application
 Make it so you are able to pause and resume the crawl. 
 Move output files to a separate directory
+Find tags in script tag class = yoast-schema-graph
 
